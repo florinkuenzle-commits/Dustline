@@ -1,4 +1,4 @@
-<!doctype html><html><head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1d2a1f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dustline"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1d2a1f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dustline"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Dustline</title>
 <meta name="claude:search" content="A top-down pixel racing game with voxel sprite-stacked cars. Pick a formula, endurance or GT3 series and race invented teams over a few laps on Monza, Silverstone and Spa, or drive the original rally stages. Keyboard, touch and gamepad controls.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -209,6 +209,8 @@ table.board td.sc{text-align:right;font-variant-numeric:tabular-nums;font-size:1
 .tb.on{background:rgba(255,90,31,.6);border-color:#fff}
 .tb span{font-family:var(--pix);font-size:10px;text-transform:uppercase}
 #t-left{left:calc(var(--gl) + 2px);bottom:calc(var(--sb) + 30px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#touch.tilt #t-left,#touch.tilt #t-right{display:none}
+@media (max-height:480px) and (orientation:landscape){#h-map{display:block!important;left:var(--gl)!important;right:auto!important;top:calc(var(--st) + 108px)!important;width:72px!important;height:72px!important}}
 #t-right{left:calc(var(--gl) + 100px);bottom:calc(var(--sb) + 30px)}
 #t-gas{right:calc(var(--gr) + 2px);bottom:calc(var(--sb) + 30px)}
 #t-brake{right:calc(var(--gr) + 100px);bottom:calc(var(--sb) + 30px)}
@@ -5309,7 +5311,7 @@ const UNLOCK_POS = 5;
 function defaultSave() {
   return {
     v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
-    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1, det: 1 },
+    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, steer: 'buttons', assist: 1, det: 1, tilt: 0, tiltR: 25 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0, series: {},
   };
 }
@@ -5587,6 +5589,8 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run</span></div>' + seg('ghost', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Speed in</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
+        (touchMode ? '<div class="panel opt"><div><b>Phone steering</b><span>Tilt: turn the phone like a steering wheel. Hold it in landscape</span></div>' + seg('tilt', [[0, 'Buttons'], [1, 'Tilt']]) + '</div>' +
+        '<div class="panel opt"><div><b>Tilt strength</b><span>How far to turn the phone for full lock</span></div>' + seg('tiltR', [[15, 'Strong 15°'], [25, 'Normal 25°'], [35, 'Soft 35°']]) + '</div>' : '') +
         '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Track details</b><span>High: spectators, paint on the road, lit-up landmarks. Normal if races run slowly</span></div>' + seg('det', [[1, 'High'], [0, 'Normal']]) + '</div>' +
         '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
@@ -5675,6 +5679,7 @@ const UI = (() => {
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
+    $('touch').classList.toggle('tilt', !!s.tilt && typeof TILT !== 'undefined' && TILT.seen);
     $('touch').hidden = !touchMode;
     $('h-reset').hidden = !touchMode;
   }
@@ -5821,6 +5826,7 @@ const UI = (() => {
     const s = set(), auto = s.auto == null ? touchMode : !!s.auto;
     let steer = (keys.right || tb.right ? 1 : 0) - (keys.left || tb.left ? 1 : 0);
     let brk = keys.down || tb.brake ? 1 : 0, thr = keys.up || tb.gas ? 1 : 0, hb = !!(keys.hb || tb.hb);
+    { const ts = window.tiltSteer ? tiltSteer() : null; if (ts !== null && !steer && !(pad.on && Math.abs(pad.steer) > 0.05)) steer = ts; }
     if (pad.on) { if (Math.abs(pad.steer) > Math.abs(steer)) steer = clamp(pad.steer, -1, 1); thr = Math.max(thr, pad.thr); brk = Math.max(brk, pad.brk); hb = hb || pad.hb; }
     if (auto && !brk && !hb) thr = 1;
     if (auto && hb) thr = Math.max(thr, 0.6);
@@ -6208,6 +6214,44 @@ const UI = (() => {
       '<div class="panel opt"><div><b>Default mapping</b><span>Gamepad layout as at the start</span></div><button class="btn sm" data-a="pdef">Reset</button></div>' +
       '<p class="note" style="padding:6px 14px">Learn: press the button, then move only that control. Pedals: press fully and let go within 4 seconds. Wheels work in Chrome and Edge if the browser sees them as a gamepad.</p></div></div></section>';
   };
+
+  // ---- Phone (Florin 16.12.2026): steer by turning the phone like a steering wheel. Setting set().tilt (0 = buttons, 1 = tilt),
+  // set().tiltR = degrees of turn for full lock. Uses devicemotion (gravity), turned into screen axes with the screen angle,
+  // so it works in landscape both ways round. The sign convention of browsers differs (UNCERTAIN): it is read from the
+  // gravity along the screen's up-down axis, which points the same way as long as the top edge of the phone is up.
+  var TILT = { on: false, seen: false, got: 0, v: 0, conv: 1, asked: false };
+  const tiltAngle = () => { const so = screen.orientation; return so && typeof so.angle === 'number' ? so.angle : (typeof window.orientation === 'number' ? window.orientation : 0); };
+  function tiltEvent(e) {
+    const g = e.accelerationIncludingGravity; if (!g || g.x == null || g.y == null) return;
+    const a = tiltAngle() * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), x = g.x * c - g.y * s, y = g.x * s + g.y * c;
+    let th;
+    if (Math.hypot(x, y) > 3) { TILT.conv = y >= 0 ? 1 : -1; th = Math.atan2(-x * TILT.conv, y * TILT.conv); }
+    else th = Math.asin(clamp(-x * TILT.conv / 9.81, -1, 1)); // lying almost flat: only the side tilt
+    TILT.v += (th - TILT.v) * 0.35; TILT.got = performance.now();
+    if (!TILT.seen) { TILT.seen = true; applySettings(); }
+  }
+  function tiltStart() {
+    if (TILT.on) return;
+    const go = () => { if (TILT.on) return; TILT.on = true; window.addEventListener('devicemotion', tiltEvent); setTimeout(() => { if (!TILT.seen && set().tilt) toast('No motion sensor found. Steer with the buttons'); }, 2000); };
+    try {
+      if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') { // iPhone: must be asked from a tap
+        DeviceMotionEvent.requestPermission().then((r) => { if (r === 'granted') go(); else toast('Motion sensor not allowed. Steer with the buttons'); }).catch(() => toast('Tap Tilt again to allow the motion sensor'));
+      } else go();
+    } catch (e) { toast('No motion sensor found. Steer with the buttons'); }
+  }
+  // null = not in use; else -1 (left) .. 1 (right)
+  window.tiltSteer = () => {
+    const s = set(); if (!s.tilt || !TILT.seen || performance.now() - TILT.got > 600) return null;
+    const R = (s.tiltR || 25) * Math.PI / 180, dz = 1.5 * Math.PI / 180, v = TILT.v, m = Math.max(0, Math.abs(v) - dz) / (R - dz);
+    return clamp(Math.sign(v) * m, -1, 1);
+  };
+  document.addEventListener('click', (e) => { const el = e.target.closest && e.target.closest('[data-k="tilt"]'); if (el && el.dataset.v === '1') tiltStart(); }, true);
+  window.addEventListener('pointerdown', () => {
+    if (set().tilt && !TILT.on) tiltStart(); // after a reload the sensor has to be switched on again by a tap
+    if (!TILT.asked && touchMode && window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) {
+      TILT.asked = true; try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* not on this phone */ } // installed app: stay in landscape (Android)
+    }
+  }, true);
 
   U.show = show; U.startStage = startStage; U.isTouch = () => touchMode; U.setTouch = (v) => { touchMode = v; applySettings(); };
   return U;

@@ -1,5 +1,5 @@
 // Dustline offline: keeps the game files on the device. Change VERSION when a new index.html is uploaded.
-const VERSION = 'dustline-2026-12-15';
+const VERSION = 'dustline-2026-12-16';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
